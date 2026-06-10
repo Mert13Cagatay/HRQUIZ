@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f5f3ee">
+<title>HRM Final</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f5f3ee;
+  --bg2:#ede9e2;
+  --surface:#ffffff;
+  --surface2:#f0ede6;
+  --border:#d8d3c8;
+  --border2:#c5bfb3;
+  --text:#1a1814;
+  --text2:#3d3a34;
+  --muted:#7a7468;
+  --green:#2d6a4f;
+  --green-bg:#d8f3dc;
+  --red:#b5200d;
+  --red-bg:#fde8e4;
+  --amber:#7b5e00;
+  --amber-bg:#fef3c7;
+  --tag-bg:#e8e3da;
+  --r:10px;
+  --rlg:16px;
+  --nav-h:64px;
+  --safe-b:env(safe-area-inset-bottom, 0px);
+}
+
+html{height:100%;overflow:hidden}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  height:100%;
+  overflow:hidden;
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── APP SHELL ── */
+.app{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  height:100dvh;
+}
+
+/* ── HEADER ── */
+.top-bar{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:.75rem 1rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-shrink:0;
+  padding-top:calc(.75rem + env(safe-area-inset-top, 0px));
+}
+.top-bar-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--text);
+}
+.top-bar-meta{
+  font-size:12px;
+  color:var(--muted);
+  font-weight:500;
+}
+.score-pill{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:var(--bg2);
+  border-radius:20px;
+  padding:5px 12px;
+  font-size:13px;
+  font-weight:600;
+}
+.score-pill .g{color:var(--green)}
+.score-pill .r{color:var(--red)}
+.score-pill .sep{color:var(--border2)}
+
+/* ── CONTENT ── */
+.content{
+  flex:1;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+}
+.page{display:none;padding:.875rem .875rem calc(var(--nav-h) + var(--safe-b) + .875rem)}
+.page.active{display:block}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  position:fixed;
+  bottom:0;left:0;right:0;
+  height:calc(var(--nav-h) + var(--safe-b));
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  display:flex;
+  padding-bottom:var(--safe-b);
+  z-index:100;
+}
+.bn-item{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:500;
+  font-family:'Inter',sans-serif;
+  cursor:pointer;
+  padding:.5rem .25rem;
+  transition:color .15s;
+  -webkit-tap-highlight-color:transparent;
+  position:relative;
+}
+.bn-item.active{color:var(--text)}
+.bn-item.active::after{
+  content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:24px;height:2px;background:var(--text);border-radius:1px;
+}
+.bn-icon{font-size:22px;line-height:1}
+.bn-badge{
+  position:absolute;top:6px;right:calc(50% - 18px);
+  min-width:16px;height:16px;background:var(--red);color:#fff;
+  border-radius:8px;font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  padding:0 3px;
+  display:none;
+}
+.bn-badge.show{display:flex}
+
+/* ── NOTES MENU PAGE ── */
+.menu-grid{display:flex;flex-direction:column;gap:.625rem}
+.menu-item{
+  display:flex;align-items:center;gap:.875rem;
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--rlg);
+  padding:.875rem 1rem;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.menu-item:active{background:var(--bg2)}
+.menu-icon{font-size:22px;flex-shrink:0}
+.menu-text{flex:1}
+.menu-ch{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.menu-name{font-size:15px;font-weight:600;color:var(--text)}
+.menu-arrow{color:var(--muted);font-size:18px}
+
+/* ── NOTE DETAIL PAGE ── */
+.note-back{
+  display:flex;align-items:center;gap:.5rem;
+  padding:.75rem 0 1rem;
+  border:none;background:transparent;
+  color:var(--muted);font-size:14px;font-weight:500;
+  font-family:'Inter',sans-serif;cursor:pointer;
+}
+.note-back:active{color:var(--text)}
+
+.chapter-block{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--rlg);
+  padding:1.125rem 1.125rem;
+  margin-bottom:1rem;
+}
+.chapter-block h3{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:15px;font-weight:700;
+  color:var(--text);
+  margin-bottom:.875rem;
+  padding-bottom:.75rem;
+  border-bottom:1px solid var(--border);
+}
+.chapter-block h4{font-size:13.5px;font-weight:600;color:var(--text);margin:.875rem 0 .375rem}
+.chapter-block p{font-size:13.5px;color:var(--text2);line-height:1.65;margin-bottom:.375rem}
+.note-item{
+  display:flex;gap:.5rem;
+  padding:.3rem 0;
+  font-size:13.5px;color:var(--text2);line-height:1.6;
+}
+.note-item::before{content:"→";color:var(--muted);flex-shrink:0;padding-top:.05rem}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.625rem 0;border-radius:var(--r);border:1px solid var(--border)}
+.note-table{width:100%;border-collapse:collapse;font-size:13px;min-width:420px}
+.note-table th{background:var(--bg2);color:var(--text);font-weight:600;text-align:left;padding:.5rem .625rem;border-bottom:1px solid var(--border);white-space:nowrap}
+.note-table td{padding:.5rem .625rem;border-bottom:1px solid var(--bg2);color:var(--text2);vertical-align:top}
+.note-table tr:last-child td{border-bottom:none}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--tag-bg);color:var(--text2);margin:.125rem}
+
+/* ── QUIZ PAGE ── */
+.quiz-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:.875rem;
+  padding-bottom:.75rem;
+  border-bottom:1px solid var(--border);
+}
+.q-counter{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.quiz-controls{display:flex;gap:.5rem}
+.ctrl-btn{
+  height:36px;padding:0 .875rem;
+  border-radius:8px;border:1.5px solid var(--border2);
+  background:var(--surface);cursor:pointer;
+  font-size:13px;font-weight:500;
+  color:var(--text2);
+  font-family:'Inter',sans-serif;
+  display:flex;align-items:center;gap:4px;
+}
+.ctrl-btn:active{background:var(--bg2)}
+.ctrl-btn:disabled{opacity:.35;cursor:not-allowed}
+
+.ch-pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:.5rem;margin-bottom:.875rem;scrollbar-width:none}
+.ch-pills::-webkit-scrollbar{display:none}
+.pill{
+  flex-shrink:0;
+  padding:6px 14px;border-radius:20px;
+  font-size:12px;font-weight:500;
+  border:1.5px solid var(--border2);
+  background:transparent;color:var(--muted);
+  cursor:pointer;font-family:'Inter',sans-serif;
+  white-space:nowrap;
+}
+.pill.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.pill:active{opacity:.75}
+
+/* QUESTION CARD */
+.q-card{
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--rlg);
+  padding:1.125rem 1.125rem;
+  margin-bottom:.75rem;
+}
+.q-meta{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem}
+.q-tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;letter-spacing:.03em;text-transform:uppercase}
+.tag-ch{background:var(--tag-bg);color:var(--text2)}
+.tag-easy{background:#d8f3dc;color:#1b4332}
+.tag-moderate{background:#fef3c7;color:#7b5e00}
+.tag-hard{background:#fde8e4;color:#b5200d}
+.q-num{font-size:12px;color:var(--muted);font-weight:500;flex-shrink:0}
+.q-text{font-size:16px;font-weight:500;color:var(--text);line-height:1.6;margin-bottom:1rem}
+
+.options{display:flex;flex-direction:column;gap:8px}
+.opt{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:.75rem .875rem;
+  border-radius:var(--r);
+  border:1.5px solid var(--border);
+  cursor:pointer;
+  background:var(--bg);
+  min-height:48px;
+  transition:border-color .1s,background .1s;
+  -webkit-tap-highlight-color:transparent;
+}
+.opt:active:not(.locked){background:var(--bg2);border-color:var(--text)}
+.opt.locked{cursor:default}
+.opt.correct{background:var(--green-bg);border-color:var(--green)}
+.opt.wrong{background:var(--red-bg);border-color:var(--red)}
+.letter{
+  width:28px;height:28px;border-radius:7px;flex-shrink:0;
+  background:var(--surface);border:1.5px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--muted);
+  margin-top:.05rem;
+}
+.opt.correct .letter{background:var(--green);color:#fff;border-color:var(--green)}
+.opt.wrong .letter{background:var(--red);color:#fff;border-color:var(--red)}
+.opt span:last-child{font-size:15px;color:var(--text);line-height:1.5}
+
+.explanation{
+  margin-top:1rem;padding:.875rem 1rem;
+  background:var(--bg2);border-radius:var(--r);
+  border-left:3px solid var(--text);
+  font-size:14px;color:var(--text2);line-height:1.65;
+}
+.explanation strong{color:var(--text);font-weight:600}
+
+/* NAV ARROWS — bottom of card */
+.nav-arrows{display:flex;gap:.625rem;margin-top:.625rem}
+.arrow-btn{
+  flex:1;height:46px;
+  border-radius:var(--r);
+  border:1.5px solid var(--border2);
+  background:var(--surface);
+  font-size:18px;color:var(--text2);
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-size:14px;font-weight:500;
+}
+.arrow-btn:active:not(:disabled){background:var(--bg2)}
+.arrow-btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* WRONG PAGE */
+.wrong-card{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--rlg);padding:1rem 1.125rem;margin-bottom:.875rem;
+}
+.answer-pair{display:flex;flex-direction:column;gap:6px;margin:.875rem 0 .75rem}
+.ans-chip{font-size:13px;font-weight:500;padding:6px 12px;border-radius:8px;display:inline-flex;align-items:center;gap:5px}
+.ans-chip.yours{background:var(--red-bg);color:var(--red)}
+.ans-chip.correct{background:var(--green-bg);color:var(--green)}
+.wrong-exp{font-size:13.5px;color:var(--text2);line-height:1.65;padding:.75rem;background:var(--bg2);border-radius:var(--r)}
+
+/* STATS BAR */
+.stats-bar{
+  display:flex;gap:.5rem;flex-wrap:nowrap;overflow-x:auto;
+  padding:.125rem .125rem .5rem;
+  scrollbar-width:none;margin-bottom:.875rem;
+}
+.stats-bar::-webkit-scrollbar{display:none}
+.stat-chip{
+  flex-shrink:0;
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:var(--r);padding:.5rem .75rem;text-align:center;min-width:72px;
+}
+.stat-chip .sc-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:3px}
+.stat-chip .sc-val{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--text)}
+.stat-chip .sc-val.g{color:var(--green)}
+.stat-chip .sc-val.r{color:var(--red)}
+.stat-chip .sc-val.a{color:var(--amber)}
+.progress-track{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:3px}
+.progress-fill{height:100%;background:var(--text);border-radius:2px;transition:width .35s ease}
+
+.empty{text-align:center;padding:3rem 1rem;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:.875rem}
+.big{font-size:44px}
+
+/* Section header */
+.section-hd{
+  margin-bottom:1rem;
+  padding-bottom:.75rem;
+  border-bottom:1px solid var(--border);
+}
+.section-ey{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600;margin-bottom:4px}
+.section-title{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--text)}
+.section-sub{font-size:13px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div>
+    <div class="top-bar-title">HRM Final</div>
+    <div class="top-bar-meta">Dessler — 8 Chapter</div>
+  </div>
+  <div class="score-pill">
+    <span class="g" id="tb-correct">0</span>
+    <span class="sep">/</span>
+    <span class="r" id="tb-total">0</span>
+    <span style="color:var(--muted);font-size:11px" id="tb-pct"></span>
+  </div>
+</div>
+
+<!-- SCROLLABLE CONTENT -->
+<div class="content" id="content-area">
+
+  <!-- QUIZ PAGE -->
+  <div class="page active" id="page-quiz">
+    <div style="height:.875rem"></div>
+    <div class="stats-bar">
+      <div class="stat-chip"><div class="sc-label">Toplam</div><div class="sc-val" id="ss-total">0</div></div>
+      <div class="stat-chip"><div class="sc-label">Doğru</div><div class="sc-val g" id="ss-correct">0</div></div>
+      <div class="stat-chip"><div class="sc-label">Yanlış</div><div class="sc-val r" id="ss-wrong">0</div></div>
+      <div class="stat-chip" style="min-width:90px"><div class="sc-label">Başarı</div><div class="sc-val a" id="ss-pct">—</div><div class="progress-track"><div class="progress-fill" id="ss-bar" style="width:0%"></div></div></div>
+    </div>
+
+    <div class="ch-pills" id="ch-pills">
+      <button class="pill active" onclick="selectSet('exam',this)">🎯 Final (30 Soru)</button>
+      <button class="pill" onclick="selectSet('all',this)">Tümü</button>
+      <button class="pill" onclick="selectSet(1,this)">Ch.1</button>
+      <button class="pill" onclick="selectSet(3,this)">Ch.3</button>
+      <button class="pill" onclick="selectSet(4,this)">Ch.4</button>
+      <button class="pill" onclick="selectSet(5,this)">Ch.5</button>
+      <button class="pill" onclick="selectSet(9,this)">Ch.9</button>
+      <button class="pill" onclick="selectSet(11,this)">Ch.11</button>
+      <button class="pill" onclick="selectSet(12,this)">Ch.12</button>
+      <button class="pill" onclick="selectSet(13,this)">Ch.13</button>
+      <button class="pill" onclick="newExam()" style="background:var(--bg2);border-color:var(--border2);color:var(--text2)">🔀 Yeni</button>
+    </div>
+
+    <div class="quiz-header">
+      <span class="q-counter" id="q-counter">1 / 30</span>
+      <div class="quiz-controls">
+        <button class="ctrl-btn" onclick="prevQ()" id="btn-prev" disabled>← Önceki</button>
+        <button class="ctrl-btn" onclick="nextQ()" id="btn-next">Sonraki →</button>
+      </div>
+    </div>
+
+    <div id="q-area"></div>
+  </div>
+
+  <!-- WRONG PAGE -->
+  <div class="page" id="page-wrong">
+    <div style="height:.875rem"></div>
+    <div class="section-hd">
+      <div class="section-ey">Takip</div>
+      <div class="section-title">Yanlışlarım</div>
+      <div class="section-sub">Açıklamalarla gözden geçir</div>
+    </div>
+    <div id="wrong-list"></div>
+  </div>
+
+  <!-- NOTES MENU -->
+  <div class="page" id="page-notes">
+    <div style="height:.875rem"></div>
+    <div class="section-hd">
+      <div class="section-ey">Ders Notları</div>
+      <div class="section-title">Özet Notlar</div>
+      <div class="section-sub">Chapter bazlı konu özetleri</div>
+    </div>
+    <div class="menu-grid">
+      <div class="menu-item" onclick="showNote('n1')">
+        <span class="menu-icon">📖</span>
+        <div class="menu-text"><div class="menu-ch">Chapter 1</div><div class="menu-name">Introduction to HRM</div></div>
+        <span class="menu-arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="showNote('n3')">
+        <span class="menu-icon">📖</span>
+        <div class="menu-text"><div class="menu-ch">Chapter 3</div><div class="menu-name">Strategic HRM</div></div>
+        <span class="menu-arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="showNote('n4')">
+        <span class="menu-icon">📖</span>
+        <div class="menu-text"><div class="menu-ch">Chapter 4</div><div class="menu-name">Job Analysis & Talent Management</div></div>
+        <span class="menu-arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="showNote('n5')">
+        <span class="menu-icon">📖</span>
+        <div class="menu-text"><div class="menu-ch">Chapter 5</div><div class="menu-name">Personnel Planning & Recruiting</div></div>
+        <span class="menu-arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="showNote('n9')">
+        <span class="menu-icon">📖</span>
+        <div class="menu-text"><div class="menu-ch">Chapter 9</div><div class="menu-name">Performance Management & Appraisal</div></div>
+        <span class="menu-arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="showNote('n11')">
+        <span class="menu-icon">📖</span>
+        <div class="menu-text"><div class="menu-ch">Chapter 11</div><div class="menu-name">Establishing Strategic Pay Plans</div></div>
+        <span class="menu-arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="showNote('n12')">
+        <span class="menu-icon">📖</span>
+        <div class="menu-text"><div class="menu-ch">Chapter 12</div><div class="menu-name">Pay for Performance & Incentives</div></div>
+        <span class="menu-arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="showNote('n13')">
+        <span class="menu-icon">📖</span>
+        <div class="menu-text"><div class="menu-ch">Chapter 13</div><div class="menu-name">Benefits & Services</div></div>
+        <span class="menu-arrow">›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTE DETAIL PAGES -->
+  <div class="page" id="page-n1">
+    <button class="note-back" onclick="showPage('notes')">← Notlar</button>
+    <div class="section-hd"><div class="section-ey">Chapter 1</div><div class="section-title">Introduction to HRM</div></div>
+    <div class="chapter-block">
+      <h3>Yönetim Süreci — 5 Temel Fonksiyon</h3>
+      <div class="note-item"><strong>Planning</strong> — Hedef belirleme, kural ve prosedür geliştirme, tahmin yapma</div>
+      <div class="note-item"><strong>Organizing</strong> — Departmanlar kurma, yetki devretme, iletişim kanalları</div>
+      <div class="note-item"><strong>Staffing</strong> — İşe alım, seçim, performans standartları, ücretlendirme → HRM'in kalbi</div>
+      <div class="note-item"><strong>Leading</strong> — Motive etme, moral yükseltme, astları yönlendirme</div>
+      <div class="note-item"><strong>Controlling</strong> — Standart koyma, performansı ölçme, düzeltici aksiyon</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Yetki Türleri</h3>
+      <div class="note-item"><strong>Line authority:</strong> Emir verme yetkisi — üst-ast ilişkisi kurar</div>
+      <div class="note-item"><strong>Staff authority:</strong> Tavsiye verme yetkisi — danışma ilişkisi</div>
+      <div class="note-item"><strong>Functional authority:</strong> HR'ın şirket genelinde politikaları uygulatma yetkisi</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Modern HR Trendleri</h3>
+      <div class="note-item">Teknoloji: LinkedIn, ATS sistemleri, veri analitiği, bulut HR</div>
+      <div class="note-item">Küreselleşme: Daha rekabetçi ortam → daha verimli çalışan zorunluluğu</div>
+      <div class="note-item">Distributed HR: HR görevlerinin çalışanlara ve line manager'lara dağıtılması</div>
+      <div class="note-item">Generation Y: En yüksek "bakım" gerektiren ama en yüksek potansiyelli grup</div>
+      <div class="note-item">Engagement: ABD'de sadece ~%30 çalışan tam olarak işine bağlı</div>
+    </div>
+    <div class="chapter-block">
+      <h3>SHRM Yönetici Yetkinlikleri</h3>
+      <span class="badge">Leadership & Navigation</span><span class="badge">Ethical Practice</span><span class="badge">Business Acumen</span><span class="badge">Consultation</span><span class="badge">Critical Evaluation</span><span class="badge">Global & Cultural Effectiveness</span><span class="badge">Communication</span>
+      <p style="margin-top:.75rem">Sertifikalar: HRCI → PHR / SPHR &nbsp;|&nbsp; SHRM → SHRM-CP / SHRM-SCP</p>
+    </div>
+  </div>
+
+  <div class="page" id="page-n3">
+    <button class="note-back" onclick="showPage('notes')">← Notlar</button>
+    <div class="section-hd"><div class="section-ey">Chapter 3</div><div class="section-title">Strategic HRM</div></div>
+    <div class="chapter-block">
+      <h3>8 Adımlı Stratejik Yönetim Süreci</h3>
+      <div class="note-item"><strong>1.</strong> Where are we now? — Mevcut durumu tanımla</div>
+      <div class="note-item"><strong>2.</strong> SWOT analizi — iç güçlü/zayıf + dış fırsat/tehdit</div>
+      <div class="note-item"><strong>3.</strong> Stratejik seçenekler oluştur</div>
+      <div class="note-item"><strong>4.</strong> Seçenekleri gözden geçir ve karşılaştır</div>
+      <div class="note-item"><strong>5.</strong> Stratejik seçim yap</div>
+      <div class="note-item"><strong>6.</strong> Hedeflere çevir (hierarchy of goals)</div>
+      <div class="note-item"><strong>7.</strong> Stratejileri uygula</div>
+      <div class="note-item"><strong>8.</strong> Performansı değerlendir</div>
+    </div>
+    <div class="chapter-block">
+      <h3>3 Strateji Türü</h3>
+      <div class="note-item"><strong>Corporate:</strong> Hangi işlerdeyiz? — Diversification, vertical integration, concentration</div>
+      <div class="note-item"><strong>Competitive:</strong> Nasıl rekabet ederiz? — Cost leadership / Differentiation / Focuser</div>
+      <div class="note-item"><strong>Functional:</strong> Departmanlar stratejiyi nasıl destekler?</div>
+    </div>
+    <div class="chapter-block">
+      <h3>3 HR Aracı</h3>
+      <div class="note-item"><strong>Strategy Map:</strong> Departman performansının şirket hedefiyle bağlantısını gösteren görsel zincir</div>
+      <div class="note-item"><strong>HR Scorecard:</strong> Bu zinciri sayısal metriklerle ölçmek</div>
+      <div class="note-item"><strong>Digital Dashboard:</strong> Metrikleri gerçek zamanlı grafik olarak görselleştirmek</div>
+    </div>
+    <div class="chapter-block">
+      <h3>HPWS</h3>
+      <p>Yüksek performanslı şirketler: daha fazla aday/pozisyon, daha fazla validated test, 3x eğitim, daha fazla teşvik → çok daha yüksek satış/çalışan ve düşük devir</p>
+    </div>
+  </div>
+
+  <div class="page" id="page-n4">
+    <button class="note-back" onclick="showPage('notes')">← Notlar</button>
+    <div class="section-hd"><div class="section-ey">Chapter 4</div><div class="section-title">Job Analysis & Talent Management</div></div>
+    <div class="chapter-block">
+      <h3>Talent Management</h3>
+      <p>Planlama, işe alım, seçim, geliştirme, yönetim ve ücretlendirmeyi <strong>bütünleşik ve hedefe yönelik</strong> yürütmek. Aynı yetkinlik profili işe alımda, eğitimde ve değerlendirmede kullanılmalı.</p>
+    </div>
+    <div class="chapter-block">
+      <h3>Job Analysis → 2 Temel Çıktı</h3>
+      <div class="note-item"><strong>Job Description:</strong> Bu iş ne? — Görevler, sorumluluklar, çalışma koşulları</div>
+      <div class="note-item"><strong>Job Specification:</strong> Bu işi kim yapmalı? — Eğitim, deneyim, beceri</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Veri Toplama Yöntemleri</h3>
+      <div class="note-item"><strong>Interview:</strong> En yaygın — esnek ama şişirme riski var</div>
+      <div class="note-item"><strong>Questionnaire:</strong> Hızlı, geniş kapsam — yanlış anlama riski</div>
+      <div class="note-item"><strong>Observation:</strong> Fiziksel işler için iyi — zihinsel işler için yetersiz</div>
+      <div class="note-item"><strong>PAQ (194 madde):</strong> Standart anket; ücret karşılaştırması için güçlü</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Job Redesign</h3>
+      <div class="note-item"><strong>Job Enlargement:</strong> Aynı seviyede ek görev (yatay genişleme)</div>
+      <div class="note-item"><strong>Job Rotation:</strong> Farklı işlerde döndürmek</div>
+      <div class="note-item"><strong>Job Enrichment (Herzberg):</strong> Daha fazla özerklik, sorumluluk, geri bildirim</div>
+    </div>
+  </div>
+
+  <div class="page" id="page-n5">
+    <button class="note-back" onclick="showPage('notes')">← Notlar</button>
+    <div class="section-hd"><div class="section-ey">Chapter 5</div><div class="section-title">Personnel Planning & Recruiting</div></div>
+    <div class="chapter-block">
+      <h3>Talep Tahmin Araçları</h3>
+      <div class="note-item"><strong>Trend Analysis:</strong> Geçmiş 5 yıl istihdamından trend çıkar</div>
+      <div class="note-item"><strong>Ratio Analysis:</strong> Satış ÷ çalışan historik oran</div>
+      <div class="note-item"><strong>Scatter Plot:</strong> İki değişken arasındaki grafik ilişki</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Recruiting Yield Pyramid</h3>
+      <p>50 işe alım için: 1.200 lead → 200 davet → 150 mülakat → 100 teklif → 50 kabul</p>
+      <p style="margin-top:.375rem">Oranlar: 6:1 → 4:3 → 3:2 → 2:1</p>
+    </div>
+    <div class="chapter-block">
+      <h3>İç Kaynak</h3>
+      <div class="note-item">✅ Tanıdık aday, düşük oryantasyon, yüksek moral</div>
+      <div class="note-item">❌ Inbreeding, red edilen aday mutsuz olur</div>
+      <div class="note-item"><strong>Succession Planning:</strong> Belirle → Geliştir → Değerlendir/Seç</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Dış Kaynak</h3>
+      <div class="note-item"><strong>Employee referrals:</strong> En etkili — tavsiye eden itibarını koyuyor</div>
+      <div class="note-item"><strong>Online/ATS:</strong> Hızlı ucuz; çok uygunsuz başvuru gelir</div>
+      <div class="note-item"><strong>Headhunters:</strong> Üst yönetim için; retained vs. contingency</div>
+      <div class="note-item"><strong>AIDA ilan:</strong> Attention → Interest → Desire → Action</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Application Form EEO</h3>
+      <div class="note-item">❌ Yaş / Doğum tarihi</div>
+      <div class="note-item">❌ Medeni durum</div>
+      <div class="note-item">❌ Tutuklama kaydı</div>
+      <div class="note-item">❌ Ev sahipliği / kiracılık</div>
+      <div class="note-item">❌ Engellilik (performansa etki etmiyorsa)</div>
+    </div>
+  </div>
+
+  <div class="page" id="page-n9">
+    <button class="note-back" onclick="showPage('notes')">← Notlar</button>
+    <div class="section-hd"><div class="section-ey">Chapter 9</div><div class="section-title">Performance Management & Appraisal</div></div>
+    <div class="chapter-block">
+      <h3>PA vs. PM</h3>
+      <div class="note-item"><strong>PA:</strong> Geçmişe bakar, yılda 1-2 kez, standartlarla ölçme</div>
+      <div class="note-item"><strong>PM:</strong> Sürekli, stratejiyle bağlantılı, hedef → ölç → geri bildirim döngüsü</div>
+      <div class="note-item"><strong>SMART:</strong> Specific / Measurable / Attainable / Relevant / Timely</div>
+    </div>
+    <div class="chapter-block">
+      <h3>7 Değerlendirme Aracı</h3>
+      <div class="note-item"><strong>Graphic Rating Scale:</strong> Kolay hızlı; bias'a açık</div>
+      <div class="note-item"><strong>Alternation Ranking:</strong> Central tendency yok; sayısal değil</div>
+      <div class="note-item"><strong>Paired Comparison:</strong> Hassas; karmaşıklaşır</div>
+      <div class="note-item"><strong>Forced Distribution:</strong> %20/%70/%10 — morali bozar</div>
+      <div class="note-item"><strong>Critical Incident:</strong> Somut; karşılaştırma yapılamaz</div>
+      <div class="note-item"><strong>BARS:</strong> En doğru + davranış örnekleri; geliştirmesi zor</div>
+      <div class="note-item"><strong>MBO:</strong> SMART hedefler ortak; stratejik; zaman alıcı</div>
+    </div>
+    <div class="chapter-block">
+      <h3>5 Değerlendirici Hatası</h3>
+      <div class="note-item"><strong>Halo effect:</strong> Bir boyut tüm diğerlerini etkiler</div>
+      <div class="note-item"><strong>Central tendency:</strong> Herkese ortalama vermek</div>
+      <div class="note-item"><strong>Leniency:</strong> Herkese yüksek vermek</div>
+      <div class="note-item"><strong>Strictness:</strong> Herkese düşük vermek</div>
+      <div class="note-item"><strong>Recency effect:</strong> Son olaylar tüm yılı gölgeler</div>
+    </div>
+    <div class="chapter-block">
+      <h3>4 Interview Senaryosu</h3>
+      <div class="note-item"><strong>Satisfactory + Promotable:</strong> Kariyer planı geliştir</div>
+      <div class="note-item"><strong>Satisfactory + Not Promotable:</strong> Performansı koru, alternatif teşvikler</div>
+      <div class="note-item"><strong>Unsatisfactory + Correctable:</strong> Gelişim planı oluştur</div>
+      <div class="note-item"><strong>Unsatisfactory + Uncorrectable:</strong> İşten çıkarma</div>
+    </div>
+  </div>
+
+  <div class="page" id="page-n11">
+    <button class="note-back" onclick="showPage('notes')">← Notlar</button>
+    <div class="section-hd"><div class="section-ey">Chapter 11</div><div class="section-title">Strategic Pay Plans</div></div>
+    <div class="chapter-block">
+      <h3>4 Eşitlik Türü</h3>
+      <div class="note-item"><strong>External equity:</strong> Piyasa ne ödüyor? → Maaş anketi</div>
+      <div class="note-item"><strong>Internal equity:</strong> Şirket içi işler adil mi? → Job evaluation</div>
+      <div class="note-item"><strong>Individual equity:</strong> Aynı iş, aynı ücret? → Performans değerlendirme</div>
+      <div class="note-item"><strong>Procedural equity:</strong> Süreç adil mi? → İletişim, şikâyet mekanizması</div>
+    </div>
+    <div class="chapter-block">
+      <h3>🎯 Point Method — 8 Adım</h3>
+      <p style="margin-bottom:.625rem"><strong>Compensable factors:</strong> skill / effort / responsibility / working conditions</p>
+      <div class="note-item"><strong>1.</strong> Benchmark jobs seç</div>
+      <div class="note-item"><strong>2.</strong> Compensable factors belirle ve tanımla</div>
+      <div class="note-item"><strong>3.</strong> Faktörlere ağırlık ver (toplam %100) — örn: complexity %60 / effort %30 / working %10</div>
+      <div class="note-item"><strong>4.</strong> Puana çevir (×1.000) — %60 × 1.000 = 600 puan</div>
+      <div class="note-item"><strong>5.</strong> Her faktörü derecelere böl (5 derece) + tanım yaz</div>
+      <div class="note-item"><strong>6.</strong> Derece puanları belirle — 600 ÷ 5 = 120 puan/derece</div>
+      <div class="note-item"><strong>7.</strong> Job description ve spec'leri incele</div>
+      <div class="note-item"><strong>8.</strong> İşleri puana göre değerlendir — örn: 360+60+20 = 440 puan</div>
+      <h4>Sonraki Adımlar</h4>
+      <div class="note-item"><strong>İç wage curve:</strong> Şu an ne ödüyoruz?</div>
+      <div class="note-item"><strong>Dış wage curve:</strong> Piyasa anketi → external curve</div>
+      <div class="note-item"><strong>Pay grades + Rate ranges:</strong> Min / Midpoint / Max</div>
+      <div class="note-item"><strong>Red circle:</strong> Grade üzerinde ücret → dondur</div>
+      <div class="note-item"><strong>Compa ratio:</strong> Ücret ÷ Midpoint (1 altı = az ödeniyor)</div>
+    </div>
+    <div class="chapter-block">
+      <h3>3 İş Değerleme Yöntemi</h3>
+      <div class="note-item"><strong>Ranking:</strong> Hızlı, ucuz; sayısal değil</div>
+      <div class="note-item"><strong>Job Classification:</strong> Yaygın (US GS sistemi); sınıf tanımları zor</div>
+      <div class="note-item"><strong>Point Method:</strong> En yaygın, objektif, savunulabilir; zaman alıcı</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Çağdaş Konular</h3>
+      <div class="note-item"><strong>Broadbanding:</strong> Az sayıda geniş bant — esneklik artar</div>
+      <div class="note-item"><strong>Competency-based pay:</strong> İşin değil çalışanın becerisine göre</div>
+      <div class="note-item"><strong>Comparable worth:</strong> Farklı ama eşit değerdeki işlere eşit ücret</div>
+      <div class="note-item"><strong>Total rewards:</strong> Maaş + haklar + kariyer + tanınma</div>
+    </div>
+  </div>
+
+  <div class="page" id="page-n12">
+    <button class="note-back" onclick="showPage('notes')">← Notlar</button>
+    <div class="section-hd"><div class="section-ey">Chapter 12</div><div class="section-title">Pay for Performance & Incentives</div></div>
+    <div class="chapter-block">
+      <h3>Motivasyon Teorileri</h3>
+      <div class="note-item"><strong>Maslow:</strong> Hiyerarşik ihtiyaçlar — alt karşılanmadan üst motive etmez</div>
+      <div class="note-item"><strong>Herzberg:</strong> Hygiene factors tatminsizliği önler; motivatörler motive eder</div>
+      <div class="note-item"><strong>Vroom:</strong> Motivasyon = Expectancy × Instrumentality × Valence</div>
+      <div class="note-item"><strong>Skinner:</strong> Davranış sonuçlarla şekillenir — contingent rewards</div>
+      <div class="note-item"><strong>Deci:</strong> Dışsal ödüller içsel motivasyonu zayıflatabilir</div>
+      <h4>Vroom Detay</h4>
+      <div class="note-item"><strong>Expectancy:</strong> "Bu çabayı gösterirsem başarabilir miyim?"</div>
+      <div class="note-item"><strong>Instrumentality:</strong> "Başarırsam ödülü alır mıyım?"</div>
+      <div class="note-item"><strong>Valence:</strong> "Bu ödül benim için değerli mi?"</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Taylor — Systematic Soldiering</h3>
+      <p>Çalışanların mümkün olan en yavaş hızda çalışma eğilimi. Taylor bilimsel yönetim ve finansal teşviklerle çözmeyi önerdi.</p>
+    </div>
+    <div class="chapter-block">
+      <h3>Bireysel Teşvikler</h3>
+      <div class="note-item"><strong>Piecework:</strong> Her birim için sabit ücret</div>
+      <div class="note-item"><strong>Merit pay:</strong> Performans notuna göre maaş artışı</div>
+      <div class="note-item"><strong>Spot bonus:</strong> Anlık tek seferlik ödül</div>
+      <div class="note-item"><strong>Recognition:</strong> Kişisel tanınma — her yerde etkili</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Grup / Şirket Teşvikleri</h3>
+      <div class="note-item"><strong>Gainsharing (Scanlon):</strong> Maliyet tasarrufu çalışanlarla paylaşılır</div>
+      <div class="note-item"><strong>Profit sharing:</strong> Kârın bir kısmını paylaş</div>
+      <div class="note-item"><strong>Stock options:</strong> Uzun vadeli bağlılık teşviki</div>
+      <div class="note-item"><strong>ESOP:</strong> Çalışanlar şirket sahibi olur — sense of ownership artar ama performans tartışmalı</div>
+    </div>
+  </div>
+
+  <div class="page" id="page-n13">
+    <button class="note-back" onclick="showPage('notes')">← Notlar</button>
+    <div class="section-hd"><div class="section-ey">Chapter 13</div><div class="section-title">Benefits & Services</div></div>
+    <div class="chapter-block">
+      <h3>Neden Önemli?</h3>
+      <p>Çalışanların <strong>%78'i</strong> sağlık sigortasını işte kalma nedenlerinin başında sayıyor. Herzberg'e göre benefits motivatör değil, hygiene factor.</p>
+    </div>
+    <div class="chapter-block">
+      <h3>Zorunlu Benefits (ABD)</h3>
+      <div class="note-item"><strong>Workers' Compensation:</strong> İş kazası — işveren fonlar; çalışanın hatası olsa bile</div>
+      <div class="note-item"><strong>Unemployment Insurance:</strong> Kendi kusuru olmaksızın işini kaybedenler</div>
+      <div class="note-item"><strong>FMLA:</strong> 50+ çalışanlı yerlerde 12 hafta ücretsiz izin</div>
+      <div class="note-item" style="color:var(--red)">❌ Disability insurance zorunlu DEĞİLDİR!</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Sağlık Sigortası</h3>
+      <div class="note-item"><strong>HMO:</strong> Sabit ücret, gatekeeper doktor, dar ağ, ucuz</div>
+      <div class="note-item"><strong>PPO:</strong> Geniş doktor seçeneği, daha pahalı</div>
+      <div class="note-item"><strong>HSA:</strong> Vergiden muaf hesap — küçük tıbbi harcamalar</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Emeklilik Planları</h3>
+      <div class="note-item"><strong>Defined Benefit:</strong> Emeklilikte alınacak miktar belli — güvenli ama taşınamaz</div>
+      <div class="note-item"><strong>Defined Contribution (401k):</strong> Katkı belli, sonuç değişken — taşınabilir</div>
+      <div class="note-item"><strong>Cash Balance:</strong> İkisinin karışımı</div>
+      <div class="note-item"><strong>ERISA (1974):</strong> Pension vesting haklarını korur</div>
+      <div class="note-item"><strong>Non-contributory:</strong> Sadece işveren katkı yapar</div>
+      <div class="note-item"><strong>401(k):</strong> Social Security vergisini KALDIRMAZ!</div>
+    </div>
+    <div class="chapter-block">
+      <h3>Esnek Haklar</h3>
+      <div class="note-item"><strong>EAP:</strong> Psikolojik danışmanlık, hukuki yardım — gizlilik esastır</div>
+      <div class="note-item"><strong>Cafeteria plan:</strong> Çalışan kendi benefit bütçesini yönetir</div>
+      <div class="note-item"><strong>Compressed workweek:</strong> 4×10 saat gibi</div>
+      <div class="note-item"><strong>Job sharing:</strong> 2 kişi 1 pozisyonu paylaşır</div>
+      <div class="note-item"><strong>Work-life benefits:</strong> Kreş, yaşlı bakımı, eğitim desteği</div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bn-item active" id="bn-quiz" onclick="showPage('quiz',this)">
+    <span class="bn-icon">📝</span>
+    <span>Test</span>
+  </button>
+  <button class="bn-item" id="bn-wrong" onclick="showPage('wrong',this)">
+    <span class="bn-icon">❌</span>
+    <span>Yanlışlar</span>
+    <span class="bn-badge" id="nb-wrong">0</span>
+  </button>
+  <button class="bn-item" id="bn-notes" onclick="showPage('notes',this)">
+    <span class="bn-icon">📖</span>
+    <span>Notlar</span>
+  </button>
+</nav>
+
+</div><!-- /app -->
+<script>
+const ALL_QUESTIONS = [{"ch": 1, "diff": "Easy", "q": "The basic functions of the management process include all of the following EXCEPT ________.", "opts": ["planning", "organizing", "outsourcing", "leading"], "ans": 2, "exp": "The five basic functions of the management process include planning, organizing, staffing, leading, and controlling. Outsourcing jobs may be an aspect of human resources, but it is not one of the primary management functions."}, {"ch": 1, "diff": "Moderate", "q": "Which of the following best defines line authority?", "opts": ["management over a small staff in a public firm", "management with flexible decision-making powers", "a manager's right to advise other managers or employees", "a manager's right to issue orders to other managers or employees"], "ans": 3, "exp": "Line authority is a manager's right to issue orders to other managers or employees, which creates a superior-subordinate relationship. Staff authority refers to a manager's right to advise other managers or employees, which creates an advisory relationship."}, {"ch": 1, "diff": "Easy", "q": "Which of the following refers to the authority a manager has to advise other managers or employees?", "opts": ["staff authority", "line authority", "functional authority", "corporate authority"], "ans": 2, "exp": "Staff authority refers to a manager's right to advise other managers or employees, which creates an advisory relationship."}, {"ch": 1, "diff": "Moderate", "q": "Will works at a position in his organization where he maintain contacts within the local community and travels to search for qualified job applicants. Will's position is best described as:", "opts": ["recruiter", "manager", "labor relations specialist", "job analyst"], "ans": 0, "exp": "The recruiter maintains contacts within the community and perhaps travels extensively to search for qualified job applicants."}, {"ch": 1, "diff": "Moderate", "q": "Which of the following would most likely provide assistance to executives about long-term strategic plans?", "opts": ["centers of expertise", "embedded HR teams", "corporate HR teams", "professional employee organizations"], "ans": 2, "exp": "The corporate HR teams focus on assisting top management in \"top level\" big picture issues such as developing and explaining the personnel aspects of the company's long- term strategic plan. The centers of expertise are like specialized HR consulting firms within the company—for instance, they provide specialized advice in areas such as organizational change. The embedded HR assigns HR generalists"}, {"ch": 1, "diff": "Hard", "q": "Describe how shared service HR arrangements and embedded HR arrangements differ. Answer:   Many organizations plan to use technology to institute more \"shared services\" (or \"transactional\") arrangements. These establish centralized HR units whose employees are shared by all the companies' departments to obtain advice on matters such as discipline problems. The shared services HR teams offer their services through intranets or centralized call centers; they aim to provide managers and employees with specialized support in day-to-day HR activities (such as discipline problems). Embedded HR teams have HR generalists (also known as \"relationship managers\" or \"HR business partners\") assigned to functional departments like sales and production. They provide the selection and other assistance the departments need. Difficulty:  Hard Chapter:  1 Objective:  1 AACSB:  Application of Knowledge Learning Outcome:  1.1 Explain what human resource management is and how it relates to the management process. 26 Between 2012 and 2022 what ethnic group is projected to decrease as a percentage of the workforce?", "opts": ["black", "Hispanic", "Asian", "white"], "ans": 3, "exp": "The percentage of the workforce that is white is expected to fall from 79.8% in 2012 to 77.7% in 2022."}, {"ch": 1, "diff": "Moderate", "q": "Tools such as Twitter, Facebook, and LinkedIn that can be used to recruit new employees are known as:", "opts": ["data analytics", "social media", "mobile applications", "cloud computing"], "ans": 1, "exp": "Employers increasingly use social media tools such as Twitter, Facebook, and LinkedIn (rather than, say, as many employment agencies) to recruit new employees."}, {"ch": 1, "diff": "Easy", "q": "________ involves using statistical techniques, algorithms, and problem-solving to identify relationships among data for the purpose of solving particular problems.", "opts": ["Data analytics", "Social media", "Cloud computing", "Gaming"], "ans": 0, "exp": "Data analytics is using statistical techniques, algorithms, and problem-solving to identify relationships among data for the purpose of solving particular problems."}, {"ch": 1, "diff": "Moderate", "q": "Which of the following is an aspect of \"distributed\" HR?", "opts": ["more centralized HRM decisions", "HRM tasks redistributed to the company's employees and line managers", "more paperwork", "HR professional embedded in all departments"], "ans": 1, "exp": "Distributed HR involves more and more human resource management tasks being redistributed from a central HR department to the company's employees and line managers, thanks to digital technologies like mobile phones and social media."}, {"ch": 1, "diff": "Hard", "q": "Which of the following is NOT a HR certification?", "opts": ["HRCI's Professional in Human Resources (PHR)", "HRCI's Senior Professional in Human Resources (SPHR)", "SHRM Junior Professional", "SHRM Certified Professional"], "ans": 2, "exp": "The HRCI awards several credentials, including Professional in Human Resources (PHR) and Senior Professional in Human Resources (SPHR). SHRM offers SHRM Certified Professionals and SHRM Senior Certified Professionals."}, {"ch": 1, "diff": "Moderate", "q": "Which SHRM HR manager competency involves the ability to effectively exchange information with stakeholders?", "opts": ["relationship management", "communication", "ethical practice", "controlling"], "ans": 1, "exp": "Communication is the competency that relates to the ability to effectively exchange information with stakeholders."}, {"ch": 3, "diff": "Moderate", "q": "________ defines the nature of the company's business in terms of how it will match its internal strengths and weaknesses with its external opportunities and threats in order to maintain a competitive position.", "opts": ["Financial auditing", "Strategic planning", "Employee benchmarking", "Employee testing"], "ans": 1, "exp": "Strategic planning is the company's overall planning for how it will match its internal strengths and weaknesses with its external opportunities and threats in order to maintain a competitive position."}, {"ch": 3, "diff": "Moderate", "q": "Which of the following is NOT part of the basic managerial planning?", "opts": ["evaluation of best options", "establishment of clear objectives", "implementation of the plan", "building corporate hierarchies"], "ans": 3, "exp": "The basic management planning process involves setting objectives, making basic planning forecasts, reviewing alternative courses of action, evaluating which options are best and then choosing and implementing the plan. However, managerial planning is hindered by the hierarchy of a corporation, which requires that plans meet budgetary requirements and match the long-term goals of the firm."}, {"ch": 3, "diff": "Moderate", "q": "All of the following are steps involved in the strategic management process EXCEPT ________.", "opts": ["evaluating the firm's internal and external situation", "asking, \"Where are we now as a business?\"", "formulating a new business direction", "offshoring low-skill jobs"], "ans": 3, "exp": "While offshoring low-skill jobs may be a strategy for some firms to lower expenditures, it is not a specific step involved in the strategic management process."}, {"ch": 3, "diff": "Easy", "q": "A company's ________ strategy identifies the portfolio of businesses that comprise a firm and the ways in which these businesses relate to each other.", "opts": ["functional", "business unit", "corporate-level", "competitive"], "ans": 2, "exp": "Managers use three types of strategies for the three different levels of a company. Corporate-level strategy identifies the portfolio of businesses that comprise a firm and how these businesses relate to each other."}, {"ch": 3, "diff": "Easy", "q": "When Apple opened its own Apple stores, this was an example of ________.", "opts": ["market penetration", "concentration", "vertical integration", "consolidation"], "ans": 2, "exp": "Vertical integration is a strategy that involves expansion through producing raw material or selling product directly."}, {"ch": 3, "diff": "Moderate", "q": "A company's business-level strategy identifies the ________.", "opts": ["ways to strengthen a firm's long-term competitive position in the marketplace", "tools for diversifying a business portfolio through the acquisition of MNEs", "means to becoming a low-cost leader within a highly competitive industry", "ways to carve out a market niche in order to compete for high-end customers"], "ans": 0, "exp": "A competitive or business-level strategy identifies how a firm will build and strengthen its competitive position in the marketplace, such as how Walmart will compete with Target."}, {"ch": 3, "diff": "Easy", "q": "A firm's functional strategies identify the broad activities that each ________ will do in order to help the business accomplish its strategic goals.", "opts": ["supplier", "department", "executive", "employee"], "ans": 1, "exp": "Functional strategies stem from a firm's competitive strategies, and they identify the activities that each department within a firm will pursue in order to help a business accomplish its competitive goals. Departments such as manufacturing, sales, and human resource management would be given directives that correspond with a firm's business-level strategy."}, {"ch": 3, "diff": "Moderate", "q": "Lauren is identifying what each department in her company must do to help the business accomplish its strategic goals. These are known as ________ strategies.", "opts": ["competitive advantage", "competitive", "functional", "vertical integration"], "ans": 2, "exp": "Functional strategies identify what each department must do to help the business accomplish its strategic goals."}, {"ch": 3, "diff": "Moderate", "q": "Which of the following is used to manage employee performance and to align all employees with the key objectives a firm needs to achieve its strategic goals?", "opts": ["functional planning system", "HR scorecard", "annual HR benchmarks", "high-performance work system"], "ans": 1, "exp": "HR scorecards are used to manage employee performance and to align all employees with the key objectives a firm needs to achieve its strategic goals. The HR scorecard process enables managers to assign financial and nonfinancial goals, monitor and assess performances, and quickly take corrective action. Benchmarking is used to make comparisons with comparable companies."}, {"ch": 3, "diff": "Easy", "q": "Which of the following refers to an analysis by which an organization measures where it currently stands and determines what it has to accomplish to improve its HR functions?", "opts": ["HR methodology", "HR benchmark", "HR checklist", "HR audit"], "ans": 3, "exp": "An HR audit is an analysis by which an organization measures where it currently stands and determines what it has to accomplish to improve its HR functions."}, {"ch": 3, "diff": "Moderate", "q": "What tool might be best used to assess recruitment effectiveness?", "opts": ["computerized applicant tracking systems", "benchmarking", "data mines", "strategy map"], "ans": 0, "exp": "Many employers do track and analyze recruitment data with the help of computerized applicant tracking systems (ATS)."}, {"ch": 3, "diff": "Easy", "q": "What are the HR uses of data analytics and big data?", "opts": ["management by objectives system", "human resource metric", "high-performance work system", "strategic human resource map"], "ans": 2, "exp": "A high-performance work system is a set of human resource management policies and practices that promote organizational effectiveness. Such HPWSs differ from less productive systems and are often a distinguishing characteristic of high-performing firms."}, {"ch": 3, "diff": "Moderate", "q": "What is an applicant tracking system? How can such systems improve a firm's talent management efforts?", "opts": ["5%", "30%", "50%", "75%"], "ans": 1, "exp": "Depending on the study, only about 21-30% of employees nationally are engaged, with one Gallop poll finding 30% engaged."}, {"ch": 3, "diff": "Moderate", "q": "Which of the following is NOT one of the steps KIA UK used in their employee engagement HR strategy?", "opts": ["set measurable objectives", "focused on bonus-based compensation", "held an extensive leadership development program", "improved internal communications"], "ans": 1, "exp": "Kia UK made a number of changes to its compensation and other policies but in fact eliminated bonuses and substituted fixed-rate percentage-based salary increases."}, {"ch": 4, "diff": "Easy", "q": "Which term refers to the holistic, integrated and results and goal-oriented process of planning, recruiting, selecting, developing, managing, and compensating employees?", "opts": ["job analysis", "HR alignment", "strategic planning", "talent management"], "ans": 3, "exp": "Talent management is the holistic, integrated and results and goal-oriented process of planning, recruiting, selecting, developing, managing, and compensating employees Talent management means getting the right people (in terms of competencies) in the right jobs, at the right time, doing their jobs correctly."}, {"ch": 4, "diff": "Moderate", "q": "Connor, a manager at a boat manufacturing firm, takes a talent management approach to his duties. Which of the following would Connor most likely do?", "opts": ["coordinate recruitment and compensation activities", "use different competencies for recruitment and development", "rely primarily on applicant testing results for hiring decisions", "manage employees based on their experience with the organization"], "ans": 0, "exp": "An effective talent management process should integrate the underlying talent management activities such as recruiting, developing, and compensating employees. The same competencies should be used for recruiting, training, and appraising. Firms should balance talent management tasks with testing and proactively manage workers by segmenting them into groups."}, {"ch": 4, "diff": "Easy", "q": "Which of the following is a written statement that describes the activities, responsibilities, working conditions, and supervisory responsibilities of a job?", "opts": ["job specification", "job analysis", "job description", "job context"], "ans": 2, "exp": "A job description is a written list of a job's duties, responsibilities, reporting relationships, working conditions, and supervisory responsibilities, and it is the result of a job analysis."}, {"ch": 4, "diff": "Easy", "q": "Which of the following indicates the division of work within a firm and the lines of authority and communication?", "opts": ["process chart", "employee matrix", "organization chart", "corporate overview"], "ans": 2, "exp": "Organization charts show the organization-wide division of work with titles of each position and interconnecting lines that show who reports to and communicates with whom."}, {"ch": 4, "diff": "Moderate", "q": "Which of the following is an example of business process reengineering?", "opts": ["using computerized systems to combine separate tasks", "creating a visual chart for work flow procedures", "assigning additional activities to new employees", "developing employee skills and behaviors"], "ans": 0, "exp": "Business process reengineering means redesigning business processes, usually by combining steps so that small multi-function process teams using information technology to do the jobs formerly done by a sequence of departments."}, {"ch": 4, "diff": "Easy", "q": "Which of the following terms refers to systematically moving workers from one job to another?", "opts": ["job rotation", "job enrichment", "job enlargement", "job adjustment"], "ans": 0, "exp": "Job rotation refers to systematically moving workers from one job to another."}, {"ch": 4, "diff": "Hard", "q": "What is the difference between job enlargement, job rotation, and job enrichment? Answer:  Job enlargement means assigning workers additional same-level activities. Thus, the worker who previously only bolted the seat to the legs might attach the back as well. Job rotation means systematically moving workers from one job to another. Psychologist Frederick Herzberg argued that the best way to motivate workers is through job enrichment. Job enrichment means redesigning jobs in a way that increases the opportunities for the worker to experience feelings of responsibility, achievement, growth, and recognition. It does this by empowering the worker— for instance, by giving the worker the skills and authority to inspect the work, instead of having supervisors do that. Herzberg said empowered employees would do their jobs well because they wanted to, and quality and productivity would rise. Difficulty:  Moderate Chapter:  4 Objective:  2 AACSB:  Analytical Thinking Learning Outcome:  4.2 Discuss the process of job analysis, including why it is important. 18 Which of the following guidelines is most likely recommended to managers conducting a job analysis?", "opts": ["Use one tool for gathering information to maintain the validity of the final results.", "Rely on the human resource manager to complete questionnaires and verify data.", "Conduct group interviews without supervisors present to ensure accuracy.", "Ensure that the questions and the process are clarified to employees."], "ans": 3, "exp": "Managers should make sure that the job analysis process and the questions asked to employees are clear. Several tools should be used to gather information rather than only one, and employees and supervisors typically complete questionnaires rather than HR managers. Supervisors should be included in group interviews."}, {"ch": 4, "diff": "Moderate", "q": "The most important consideration when developing an online job analysis is to ________.", "opts": ["make questions and the process as clear as possible", "provide monetary rewards for timely completion", "limit the number of questions to less than twenty", "ask open-ended questions to ensure honest responses"], "ans": 0, "exp": "Removing the ambiguity from both questions and the job analysis process will greatly improve the validity of online results. The purpose of collecting data online is to save time and money, so minimal intervention and guidance should be necessary."}, {"ch": 4, "diff": "Moderate", "q": "What are the advantages and disadvantages of using interviews to collect job analysis data? Answer:  Interviews are a relatively simple and quick way to collect data. Skilled interviewers can gather information that might otherwise go undiscovered. Some activities might occur only occasionally or be more informal in nature. Interviews can discover these types of activities. The interview also offers an opportunity to explain the need for a job analysis. The biggest drawback is the chance for information to be distorted either to outright falsification or honest misunderstanding. Difficulty:  Hard Chapter:  4 Objective:  3 AACSB:  Analytical Thinking Learning Outcome:  4.3 Explain how to use at least three methods of collecting job analysis information, including interviews, questionnaires, and observation. 33 Most job descriptions contain sections that cover all of the following EXCEPT ________.", "opts": ["performance standards", "working conditions", "responsibilities", "required overtime"], "ans": 3, "exp": "Most job descriptions contain sections that cover job identification, job summary, responsibilities and duties, authority of incumbent, performance standards, working conditions, and job specifications. Although information regarding salary and/or pay scale may be included, it is less likely that the amount of overtime required in the position will be included."}, {"ch": 4, "diff": "Easy", "q": "What type of information is contained in the job identification section of a job description?", "opts": ["job title", "job summary", "major functions or activities", "standards of performance"], "ans": 0, "exp": "The job identification section of a job description includes the job title, FLSA status, and date the job description was approved."}, {"ch": 4, "diff": "Hard", "q": "Janice, a department store manager, is in the process of writing job descriptions using O*NET. Janice has already reviewed the company's business plan, so what should be her next step?", "opts": ["interview employees", "compose a list of job duties", "develop an organization chart", "observe employees performing their duties"], "ans": 2, "exp": "The first step in using O*NET is to review the firm's business plan, which is followed by developing an organization chart that addresses both the current and future structure of the firm. After having employees complete brief questionnaires, obtaining a list of duties from O*NET, and listing the human requirements for the job, a manager is ready to finalize the job description."}, {"ch": 4, "diff": "Moderate", "q": "According to research, each of the following work behaviors is considered important in all jobs EXCEPT ________.", "opts": ["attendance", "experience", "schedule flexibility", "industriousness"], "ans": 1, "exp": "According to research, industriousness, thoroughness, schedule flexibility, and attendance are job-related behaviors that are important to all jobs. Experience is not a behavior, and in many entry-level jobs, experience is not necessary."}, {"ch": 4, "diff": "Moderate", "q": "Which of the following best supports the argument that jobs should be described in terms of competencies rather than duties?", "opts": ["New employees in high-performance work systems receive extensive job skills training for", "Managers in global firms are empowered to implement job rotation, job enlargement, and job", "In high-performance work systems, employees serve as team members rotating among", "Globalization and telecommuting require workers to be able to self-manage and perform"], "ans": 2, "exp": "Competency-based job descriptions are more appropriate than traditional job descriptions when high-performance work systems are the goal. In a HPWS, workers are encouraged to serve as team members and to rotate freely among jobs, so competencies should be the focus rather than a list of specific job duties which might hinder employee flexibility."}, {"ch": 5, "diff": "Moderate", "q": "What is the first step in the recruitment and selection process?", "opts": ["performing initial screening interviews", "building a pool of candidates", "performing candidate background checks", "deciding what positions to fill"], "ans": 3, "exp": "The first step of the recruitment and selection process is deciding what positions to fill through personnel planning and forecasting."}, {"ch": 5, "diff": "Moderate", "q": "Pablo wants to figure out likely future employment needs for Slate Industries by examining past organizational employment needs of the company. This is an example of:", "opts": ["a qualification inventory", "ratio analysis", "succession planning", "trend analysis"], "ans": 3, "exp": "A trend analysis is a study of a firm's past employment needs over a period of years to predict future employment needs."}, {"ch": 5, "diff": "Moderate", "q": "Dixon Industries wants to engage in predictive workforce monitoring. As the HR manager at Dixon, you should most likely ________.", "opts": ["continuously monitor workforce planning issues", "primarily use recruiters for top executive jobs", "frequently assess the online HR scorecard", "regularly implement the Markov analysis"], "ans": 0, "exp": "Workforce planning therefore often involves paying continuous attention to workforce planning issues. Managers call this predictive workforce monitoring."}, {"ch": 5, "diff": "Easy", "q": "What methods are used by both small and large firms to forecast the supply of inside candidates?", "opts": ["trend analysis", "engagement", "staffing", "employee recruiting"], "ans": 3, "exp": "Employee recruiting means finding and/or attracting applicants for the employer's open positions."}, {"ch": 5, "diff": "Easy", "q": "Finding or attracting applicants for an employer's open positions is known as ________.", "opts": ["succession planning", "employee recruiting", "personnel planning", "job posting"], "ans": 1, "exp": "Employee recruiting is the process of finding or attracting applicants for an employer's open positions. Recruiting involves building up an applicant pool by posting jobs and succession planning, which is the process of internally filling executive jobs."}, {"ch": 5, "diff": "Moderate", "q": "A recruiting yield pyramid is the historical arithmetic relationship between all of the following EXCEPT ________.", "opts": ["internal and external candidates", "offers made and offers accepted", "recruitment leads and invitees", "interviews and offers made"], "ans": 0, "exp": "A recruiting yield pyramid is the historical arithmetic relationship between recruitment leads and invitees, invitees and interviews, interviews and offers made, and offers made and offers accepted. The ratio of internal and external candidates is not a factor in the recruiting yield pyramid which is used to determine the number of applicants a firm needs to generate in order to hire the required "}, {"ch": 5, "diff": "Easy", "q": "Which of the following is NOT a tool used by firms to recruit outside candidates?", "opts": ["newspaper advertising", "intranet job postings", "employment agencies", "online job boards"], "ans": 1, "exp": "The term job posting refers to publicizing an open job to employees through a firm's intranet or on bulletin boards. Outside candidates are recruited through advertisements, employment agencies, executive recruiters, and online job boards, such as Monster.com and CareerBuilder.com."}, {"ch": 5, "diff": "Moderate", "q": "What are the pros and cons associated with using internal sources of job candidates? What are the pros and cons of using Internet recruiting to locate external sources of job candidates? Answer:  Filling open positions with inside candidates has several advantages. First, there is really no substitute for knowing a candidate's strengths and weaknesses, as you should after working with them for some time. Current employees may also be more committed to the company. Morale may rise if employees see promotions as rewards for loyalty and competency. And inside candidates should require less orientation and (perhaps) training than outsiders. However, hiring from within can also backfire. Employees who apply for jobs and don't get them may become discontented; telling them why you rejected them and what remedial actions they might take is crucial. When all managers come up through the ranks, they may have a tendency to maintain the status quo when a new direction is required. Internet recruiting is a cost-effective way to publicize openings; it generates more responses quicker and for a longer time at less cost than just about any other method. Internet recruiting has two big potential problems— discrimination and overload. First, fewer older people use the Internet, so online application gathering may inadvertently exclude disproportionate numbers of older applicants (and certain minorities). Second, employers end up deluged with resumes from job seekers. Difficulty:  Hard Chapter:  5 Objective:  3 AACSB:  Analytical Thinking Learning Outcome:  5.3 Name and describe the main internal sources of candidates. 23 What is the primary purpose of an applicant tracking system?", "opts": ["sorting resumes based on an applicant's years of work experience", "generating advertisements for attracting and gathering applicants", "assisting employers in attracting, screening, and managing applicants", "assisting recruiters with locating internal applicants for key positions"], "ans": 2, "exp": "The purpose of an applicant tracking system is to help employers attract, gather, screen, compile, and manage outside applicants. Such an online system is needed because Web- based ads tend to generate a large number of applicants."}, {"ch": 5, "diff": "Moderate", "q": "Which of the following is a primary goal of college recruiters?", "opts": ["building relationships with college career centers", "cutting future recruiting costs for the firm", "developing a pool of temporary workers", "attracting good candidates"], "ans": 3, "exp": "The two main goals of college recruiters are attracting good candidates and determining if candidates are worthy of further consideration. It is helpful if firms develop ties with college career centers to gain feedback on their recruiting programs, but the main goal of college recruiters is to find employees."}, {"ch": 5, "diff": "Easy", "q": "What is an advantage of using employee referral campaigns?", "opts": ["Local, hourly workers can be recruited quickly.", "Applicants have received realistic job previews.", "Rewards and incentives are eliminated.", "Applicants have community ties."], "ans": 1, "exp": "Current employees will usually provide accurate information about the job applicants they are referring, so the new employees have a more realistic picture of what the firm is like."}, {"ch": 5, "diff": "Hard", "q": "Why is effective recruiting a challenge for many employers? What methods can employers use to effectively recruit a more diverse workforce? Answer:  Effective recruiting is difficult for many employers because some recruiting methods are superior to others, depending on the type of job for which you are recruiting. Second, the success you have recruiting depends greatly on nonrecruitment issues and policies. For example, paying 10% more than most firms in your locale should, other things being equal, help you build a bigger applicant pool faster. Third, employment law prescribes what you can and cannot do when recruiting. For example, managers can't rely on word-of-mouth dissemination of information about job opportunities when the workforce is substantially all white or all members of some other class, such as Hispanic. In order for businesses to effectively recruit a more diverse workforce, they should take the goal of recruiting more minorities seriously, and pursue that goal energetically. In practice, this requires a three-part effort: Understand the recruitment barriers that prevent minorities from applying, formulate the required recruitment plans for attracting and retaining minorities and women, and institute the specific day-to-day programs into recruitment programs. Difficulty:  Hard Chapter:  5 Objective:  5 AACSB:  Analytical Thinking Learning Outcome:  5.5 List and discuss the main outside sources of candidates. 41 The fastest growing labor force segment in the United States over the next few years will be those from ________ years old.", "opts": ["23-29", "30-44", "45-64", "65+"], "ans": 2, "exp": "The fastest-growing segment of the U.S. labor force in the next few years will be among workers 45-64 years old."}, {"ch": 5, "diff": "Easy", "q": "Which of the following motivates most employees over 65 to work?", "opts": ["overtime payments", "schedule flexibility", "supportive work environments", "additional sick days"], "ans": 1, "exp": "Schedule flexibility is the primary motivation for employees over age 65. Older employees want flexible and often abbreviated work schedules, and many only want to work part time. Overtime, sick days, and supportive work environments are less important factors than flexibility."}, {"ch": 5, "diff": "Moderate", "q": "Smith Industries has set a goal of recruiting minority applicants. Which of the following methods is LEAST likely to be successful for Smith Industries?", "opts": ["offering flexible work schedules", "providing flexible benefits plans", "utilizing executive recruiters", "collaborating with professional organizations"], "ans": 2, "exp": "Firms that provide flexible work schedules and benefits plans are more likely to attract minority workers, especially women. Collaborating with professional organizations, such as the National Society of Hispanic MBAs will also improve the chances of hiring minorities. Executive recruiters are the least likely method for attracting minorities."}, {"ch": 9, "diff": "Easy", "q": "Which of the following terms refers to the process of evaluating an employee's current and/or past performance relative to his or her performance standards?", "opts": ["employee selection", "performance appraisal", "employee orientation", "organizational development"], "ans": 1, "exp": "Performance appraisal means evaluating an employee's current and/or past performance relative to his or her performance standards. Performance appraisal always involves setting work standards, assessing the employee's actual performance relative to those standards, and providing feedback to the employee."}, {"ch": 9, "diff": "Easy", "q": "SMART goals are best described as ________.", "opts": ["specific, measurable, attainable, relevant, and timely", "straightforward, meaningful, accessible, real, and tested", "strategic, moderate, achievable, relevant, and timely", "supportive, meaningful, attainable, real, and timely"], "ans": 0, "exp": "The acronym SMART stands for specific, measurable, attainable, relevant, and timely."}, {"ch": 9, "diff": "Moderate", "q": "________ means making sure that the manager and the subordinate agree on the subordinate's job standards and the appraisal method to be used.", "opts": ["SMART goals", "Organizational development", "Defining the job", "Forced distribution"], "ans": 2, "exp": "Defining the job means making sure that you and your subordinate agree on his or her duties and job standards and on the appraisal method you will use."}, {"ch": 9, "diff": "Moderate", "q": "Peer appraisals have been shown to result in a ________.", "opts": ["reduction of social loafing", "reduction of group cohesion", "decrease in task motivation", "decrease in group satisfaction"], "ans": 0, "exp": "Peer appraisals have been shown to improve social loafing, group viability, cohesion, task motivation, and satisfaction. Employees are often motivated to meet the expectations of their colleagues."}, {"ch": 9, "diff": "Easy", "q": "Which of the following terms refers to the process of allowing subordinates to rate their supervisor's performance anonymously?", "opts": ["supplemental evaluation", "upward feedback", "paired evaluation", "peer evaluation"], "ans": 1, "exp": "Many employers let subordinates anonymously rate their supervisor's performance, a process some call upward feedback. The process helps top managers diagnose management styles, identify potential \"people\" problems, and take corrective action with individual managers as required."}, {"ch": 9, "diff": "Moderate", "q": "Oshman manufactures small kitchen appliances, such as blenders, toasters, and mixers. The firm has nearly 80,000 employees in 22 countries. Employees receive annual performance appraisals from their supervisors that combine critical incidents with a graphic rating scale. However, the firm's CEO advocates shifting from performance appraisals to performance management in an attempt to make Oshman more competitive and performance driven. Which of the following, if true, best supports the argument to replace Oshman's traditional appraisal methods with the performance management approach?", "opts": ["Oshman's competitors in the small appliance industry monitor the performance of their", "Oshman executives want to align the firm's strategic plan with individual employee goals and", "Oshman has experienced problems associated with central tendency and bias, and the firm", "Oshman uses management by objectives as a primary appraisal method and requires"], "ans": 1, "exp": "Performance management refers to the continuous process of aligning the performance of individuals and teams with an organization's goals. Performance management does not necessarily eliminate problems like central tendency and bias. Instead, the approach focuses on monitoring an employee's performance and making sure it matches the needs of the firm."}, {"ch": 9, "diff": "Moderate", "q": "What are the essential steps of the performance appraisal process? Answer:  The performance appraisal process itself contains three steps: 1) setting work standards, 2) assessing the employee's actual performance relative to those standards, and 3) providing feedback. Difficulty:  Moderate Chapter:  9 Objective:  1 AACSB:  Analytical Thinking Learning Outcome:  9.1 Describe the performance appraisal process. 11 Which of the following is the easiest and most popular technique for appraising employee performance?", "opts": ["alternation ranking", "graphic rating scale", "forced distribution", "constant sum rating scale"], "ans": 1, "exp": "The graphic rating scale is the simplest and most popular method for appraising performance. A graphic rating scale lists traits and a range of performance values for each trait. The supervisor rates each subordinate by circling or checking the score that best describes the subordinate's performance for each trait."}, {"ch": 9, "diff": "Moderate", "q": "The best way to reduce the problem of central tendency in performance appraisals is to ________.", "opts": ["rank employees", "use graphic rating scales", "limit the number of appraisals", "appraise personal characteristics"], "ans": 0, "exp": "Ranking employees instead of using graphic rating scales can reduce the problem of central tendency. Ranking means you can't rate all employees as average."}, {"ch": 9, "diff": "Hard", "q": "When an employee's performance is so poor that a written warning is required, the warning should ________.", "opts": ["identify the standards by which the employee is judged", "provide examples of employees who met the standards", "provide examples of times when the employee met the standards", "be written by a labor law attorney in accordance with federal guidelines"], "ans": 0, "exp": "Written warnings should identify the employee's standards, make it clear that the employee was aware of the standard, specify any deficiencies relative to the standard, and show the employee had an opportunity to correct his or her performance."}, {"ch": 9, "diff": "Easy", "q": "Describe the four basic types of appraisal interviews. Answer:  The first type of appraisal interview is the satisfactory-promotable appraisal interview. This occurs when the person's performance is satisfactory and there is a promotion ahead. The objective is to discuss the person's career plans and to develop a specific action plan for the educational and professional development the person needs to move to the next job. The second type of interview is the satisfactory-not promotable appraisal interview. This is for employees whose performance is satisfactory but for whom promotion is not possible. The objective is to maintain satisfactory performance. The best option is to find incentives that are important to the person. The third type of interview is the unsatisfactory but correctable interview. In this situation, the objective is to develop an action plan for correcting the unsatisfactory performance. The final type of interview is the unsatisfactory-uncorrectable interview. In this situation, the interview may even be skipped. The person's poor performance is tolerated or the person is dismissed. Difficulty:  Moderate Chapter:  9 Objective:  4 AACSB:  Analytical Thinking Learning Outcome:  9.4 List steps to take in the appraisal interview. 43 The continuous process of identifying, measuring, and developing the performance of individuals and teams and aligning their performance with the organization's goals is known as ________.", "opts": ["strategic management", "performance analysis", "performance appraisal", "performance management"], "ans": 3, "exp": "Performance management is the continuous process of identifying, measuring, and developing the performance of individuals and teams and aligning their performance with the organization's goals."}, {"ch": 11, "diff": "Easy", "q": "Which of the following terms refers to all forms of pay or rewards going to employees and arising from their employment?", "opts": ["salary", "employee benefits", "wage reimbursement", "employee compensation"], "ans": 3, "exp": "Employee compensation refers to all forms of pay going to employees and arising from their employment. It has two main components, direct financial payments (wages, salaries, incentives, commissions, and bonuses) and indirect financial payments (financial benefits like employer-paid insurance and vacations)."}, {"ch": 11, "diff": "Moderate", "q": "Which of the following was enacted in 1931 for the purpose of setting wage rates for laborers and mechanics employed by contractors working for the federal government?", "opts": ["Walsh-Healey Public Contract", "Fair Labor Standards Act", "Civil Rights Act", "Davis-Bacon Act"], "ans": 3, "exp": "The 1931 Davis-Bacon Act allows the secretary of labor to set wage rates for laborers and mechanics employed by contractors working for the federal government. Amendments provide for paid employee benefits."}, {"ch": 11, "diff": "Moderate", "q": "In most cases, which of the following occupations is NOT exempt from the overtime provisions of the Fair Labor Standards Act?", "opts": ["physicians", "engineers", "paralegals", "teachers"], "ans": 2, "exp": "Teachers, doctors, engineers, and architects are typically exempt from the FLSA overtime provisions. Paralegals are considered nonexempt."}, {"ch": 11, "diff": "Moderate", "q": "What has historically been the key issue in collective bargaining?", "opts": ["wage rates", "income security", "health care benefits", "cost-of-living adjustments"], "ans": 0, "exp": "Historically, the wage rate has been the main issue in collective bargaining. However, unions also negotiate other pay-related issues, including time off with pay, income security, cost-of-living adjustments, and health care benefits."}, {"ch": 11, "diff": "Easy", "q": "Which form of equity refers to how a job's pay rate in one company compares to the job's pay rate in other companies?", "opts": ["distributive", "internal", "external", "procedural"], "ans": 2, "exp": "External equity refers to how a job's pay rate in one company compares to the job's pay rate in other companies."}, {"ch": 11, "diff": "Moderate", "q": "External equity refers to ________.", "opts": ["how a job's pay rate in one company compares to the job's pay rate in other companies", "the fairness of an individual's pay as compared to a co-worker's pay for the same job", "the perceived fairness of the processes and procedures used to make decisions about", "the use of salary surveys and job evaluation comparisons to monitor pay levels within an"], "ans": 0, "exp": "External equity refers to how a job's pay rate in one company compares to the job's pay rate in other companies."}, {"ch": 11, "diff": "Moderate", "q": "What type of equity is a manager most likely trying to maintain through the use of performance appraisals and incentive pay?", "opts": ["internal", "external", "individual", "procedural"], "ans": 2, "exp": "Managers use performance appraisal and incentive pay to maintain individual equity."}, {"ch": 11, "diff": "Easy", "q": "Homelife, a national chain of high-end furniture stores, employs nearly 800 workers. In the past few years, the company's market share has dropped significantly, and employee turnover has increased. Upper management is considering the implementation of a new compensation policy in its efforts to turn the company around. Historically, the company has paid all employees similarly with some variation for seniority but no distinction between high and low performers. Which of the following, if true, best supports the argument that Homelife should distribute salary surveys before establishing new pay rates?", "opts": ["Homelife executives want to identify benchmark jobs before determining the worth of other", "Homelife executives plan to use the compensable factors emphasized by the Equal Pay Act.", "Computerized job evaluation systems will be used by Homelife to generate questionnaires.", "A wage curve needs to be established by Homelife for the purpose of federal compliance."], "ans": 0, "exp": "Employers use salary surveys to price benchmark jobs. Benchmark jobs are the anchor jobs around which they slot their other jobs, based on each job's relative worth to the firm."}, {"ch": 11, "diff": "Easy", "q": "Which of the following is used to anchor the employer's pay scale?", "opts": ["grades", "job metric", "benchmark job", "human resource metric"], "ans": 2, "exp": "Benchmark jobs are the anchor jobs around which employers slot their other jobs, based on each job's relative worth to the firm."}, {"ch": 11, "diff": "Easy", "q": "When using the job evaluation method of job classification, raters categorize jobs into groups of similar jobs called ________.", "opts": ["classes", "sections", "grades", "cohorts"], "ans": 0, "exp": "Job classification is a simple, widely used method in which raters categorize jobs into groups with roughly the same value for pay purposes. The groups are called classes if they contain similar jobs."}, {"ch": 11, "diff": "Easy", "q": "Which job evaluation method is used by most modern employers?", "opts": ["job classification method", "job grading method", "ranking method", "point method"], "ans": 3, "exp": "The point method of job evaluation is the most popular job evaluation method today. Job classification, job grading, and ranking are less popular."}, {"ch": 11, "diff": "Moderate", "q": "What are the two primary components of computerized job evaluations?", "opts": ["compensable factors and benchmark jobs", "grade definitions and factor comparisons", "structured questionnaires and statistical models", "structured questionnaires and grade definitions"], "ans": 2, "exp": "Most computerized job evaluation systems have two main components. A structured questionnaire and a statistical model streamline the job evaluation process."}, {"ch": 11, "diff": "Easy", "q": "Which of the following shows the relationship between the value of the job and the average pay for this job?", "opts": ["benchmark", "pay grade", "scatter plot", "wage curve"], "ans": 3, "exp": "The wage curve shows the pay rates currently paid for jobs in each pay grade, relative to the points or rankings assigned to each job or grade by the job evaluation. You'll typically use a wage curve to help assign pay rates to each pay grade (or to each job)."}, {"ch": 11, "diff": "Easy", "q": "Which of the following terms refers to a series of steps or levels within a pay grade?", "opts": ["pay metric", "pay range", "wage class", "wage curve"], "ans": 1, "exp": "The term pay range refers to a series of steps or levels within a pay grade. It lets the employer take a more flexible stance in the labor market."}, {"ch": 11, "diff": "Hard", "q": "What is the primary purpose of offering an executive stock options in a compensation package?", "opts": ["providing the executive with guaranteed bonuses", "encouraging the executive to increase the firm's value", "enabling the firm to decrease the executive's base pay", "offering the executive long-term retirement security"], "ans": 1, "exp": "Long-term incentives aim to encourage the executive to take actions that drive up the value of the company's stock and include things like stock options; these generally give the executive the right to purchase stock at a specific price for a specific period."}, {"ch": 11, "diff": "Hard", "q": "Which of the following is LEAST likely a benefit of using competency based pay?", "opts": ["supporting a firm's talent management process", "developing an efficient and legally defensible wage curve", "aiding in the implementation of a high-performance work system", "encouraging the development of skills needed for a firm's strategic goals"], "ans": 1, "exp": "First, paying for competencies enables companies to encourage employees to develop the competencies the companies require to achieve their strategic aims. Second, paying for measurable competencies provides a focus for the employer's talent management process. Third, traditional pay plans can backfire if a high-performance work system is your goal."}, {"ch": 12, "diff": "Easy", "q": "Frederick Taylor referred to the tendency of employees to work at the slowest pace possible and to produce at the minimum acceptable level as ________.", "opts": ["social loafing", "systematic soldiering", "work shifting", "group logrolling"], "ans": 1, "exp": "Frederick Taylor popularized using financial incentives in the late 1800s. As a supervisory employee of the Midvale Steel Company, Taylor was concerned with what he called \"systematic soldiering\"—the tendency of employees to work at the slowest pace possible and to produce at the minimum acceptable level."}, {"ch": 12, "diff": "Hard", "q": "Which of the following is the primary advantage of piecework plans?", "opts": ["powerful incentive to workers", "workers earn efficiency bonuses", "firms save on overtime wages", "entices independent contractors"], "ans": 0, "exp": "Piecework plans are understandable, appear equitable in principle, and can be powerful incentives, since rewards are proportionate to performance."}, {"ch": 12, "diff": "Moderate", "q": "Which of the following was shown by the Harvard Business School to have the greatest impact on employee engagement?", "opts": ["feedback", "job design", "responsibility", "challenging work"], "ans": 1, "exp": "A study by Harvard Business School researchers concluded that job design is a primary driver of employee engagement. A study by Sibson consulting concluded that job responsibility and feedback from a job were the fifth and seventh most important drivers of employee engagement. A study by Towers Watson concluded that challenging work ranked as the seventh most important driver for attracting employ"}, {"ch": 12, "diff": "Easy", "q": "You are the manager of large used car retailer, and sales are sluggish. What incentive plan would be best for motivating your sales team? Answer:  Most companies pay salespeople a combination of salary and commissions, usually with a sizable salary component. An incentive mix of about 70% base salary/30% incentive seems typical; this cushions the salesperson's downside risk (of earning nothing), while limiting the risk that the commissions could get out of hand from the firm's point of view. Combination plans give salespeople a floor to their earnings, let the company specify what services the salary component is for (such as servicing current accounts), and still provide an incentive for superior performance. Difficulty:  Hard Chapter:  12 Objective:  3 AACSB:  Application of Knowledge Learning Outcome:  12.3 Discuss the pros and cons of commissions versus straight pay for salespeople. 29 Which of the following terms refers to the right to purchase a stated number of shares of a company stock at today's price at some time in the future?", "opts": ["at-risk variable plan", "multiplier method", "stock option", "gainsharing plan"], "ans": 2, "exp": "A stock option is the right to purchase a specific number of shares of company stock at a specific price during a specific period. The assumption is that the price of the stock will go up."}, {"ch": 12, "diff": "Easy", "q": "With which of the following can an executive NOT profit until the stock makes significant gains?", "opts": ["indexed options", "phantom stock", "restricted stock", "premium priced options"], "ans": 3, "exp": "With premium priced options, the exercise price is higher than the stock's closing price on the date of the grant, so the executive can't profit from the options until the stock makes significant gains."}, {"ch": 12, "diff": "Hard", "q": "The most common eligibility determinant for bonuses is:", "opts": ["salary grade", "job title", "officer status", "base salary"], "ans": 0, "exp": "Rather than job title or officer status, salary grade or band was the most common eligibility determinant, reported by 42% of employers in one survey."}, {"ch": 12, "diff": "Moderate", "q": "Studies suggest that ESOPs probably do lead to increases in employee:", "opts": ["performance", "sense of ownership", "motivation", "helping behaviors"], "ans": 1, "exp": "Studies suggest that ESOPs probably do encourage employees to develop a sense of ownership in and commitment to the firm, but their effects on motivation and performance are questionable."}, {"ch": 12, "diff": "Hard", "q": "Top executives at DYS Enterprises are considering the idea of implementing an employee incentive plan. Which of the following suggests that an incentive plan would NOT be appropriate at DYS Enterprises?", "opts": ["Delays rarely occur.", "The job is standardized.", "Employees are unskilled but motivated.", "A link exists between employee effort and output."], "ans": 2, "exp": "Incentive plans are effective and appropriate when motivation (and not ability) is the problem. They are also appropriate when there is a clear relationship between employee effort and quantity or quality of output, the job is standardized, and delays are few or consistent."}, {"ch": 13, "diff": "Easy", "q": "The indirect financial and nonfinancial payments employees receive for continuing their employment with a company are called ________.", "opts": ["compensation", "salary", "benefits", "remuneration"], "ans": 2, "exp": "Benefits—indirect financial and nonfinancial payments employees receive for continuing their employment with the company—are an important part of just about everyone's compensation. They include things like health and life insurance, pensions, time off with pay, and child-care assistance."}, {"ch": 13, "diff": "Moderate", "q": "All of the following benefits are required by federal or state law EXCEPT ________.", "opts": ["workers' compensation", "unemployment insurance", "disability insurance", "maternity leave"], "ans": 2, "exp": "Workers' compensation and unemployment insurance are required by federal and/or state laws. Maternity leave is covered under the Family Medical Leave Act. Disability insurance is not required."}, {"ch": 13, "diff": "Hard", "q": "All of the following are true statements regarding the application of the Family and Medical Leave Act EXCEPT ________.", "opts": ["employers must receive advance notice and medical certification from the employee", "eligible employees must have worked for the employer for at least one year", "employees must be employed at job sites with at least 50 employees", "up to 12 weeks must be granted in a 12-month period"], "ans": 0, "exp": "Employers may require employees to provide advance notice and medical certification, but this is not a requirement. Employees are eligible for up to 12 weeks of leave if they have worked for the employer for at least 1 year and if the employer has at least 50 workers on site."}, {"ch": 13, "diff": "Moderate", "q": "What is sick leave? Why is sick leave problematic for many employers? Discuss some ways organizations can reduce sick leave related costs. Answer:  Sick leave provides pay to employees when they are out of work due to illness. Most sick leave policies grant full pay for a set number of sick days and the sick days accumulate over time. The problem with sick leave is that many employees use sick leave for reasons other than illness. Some use the days as vacation or to take care of family issues, personal needs, and stress. Such absenteeism costs U.S. employers perhaps $100 billion per year, with personal illness accounting for about a third of the absences. Employers use several tactics to reduce excessive sick leave absence. Some repurchase unused sick leave at the end of the year by paying their employees a sum for each unused sick day. The problem is that legitimately sick employees may come to work. Others hold monthly lotteries in which only employees with perfect monthly attendance are eligible for a cash prize. At Marriott, employees can trade the value of some sick days for other benefits. Others aggressively investigate all absences, calling absent employees at home. Many employers use pooled paid leave plans (or \"banks\"). These plans lump together sick leave, vacation, and personal days into a single leave pool. Difficulty:  Hard Chapter:  13 Objective:  1 AACSB:  Analytical Thinking Learning Outcome:  13.1 Name and define each of the main pay-for-time-not-worked benefits. 11 Who contributes funds for workers' compensation benefits?", "opts": ["state governments", "federal government", "insurance providers", "employers"], "ans": 3, "exp": "Employers must carry workers' compensation insurance, which is the source of workers' compensation benefits. State governments, federal governments, and insurance providers do not contribute to workers' compensation funds."}, {"ch": 13, "diff": "Easy", "q": "Which of the following provides income and medical benefits to employment-related accident victims or their dependents?", "opts": ["severance pay", "family and medical leave", "workers' compensation", "health insurance benefits"], "ans": 2, "exp": "Workers' compensation laws aim to provide sure, prompt income and medical benefits to work-related accident victims or their dependents, regardless of fault."}, {"ch": 13, "diff": "Moderate", "q": "Which of the following is a popular workers' compensation cost-control measure that involves coordinating the medical care and health insurance coverage for each injured employee?", "opts": ["nurse management", "case management", "health maintenance", "medical rehabilitation"], "ans": 1, "exp": "Case management is a popular cost-control option. It is \"the treatment of injured workers on a case-by-case basis by an assigned manager, usually a registered nurse, who coordinates with the physician and health plan to determine which care settings are the most effective for quality care and cost.\""}, {"ch": 13, "diff": "Hard", "q": "All of the following are the most likely reasons that mental health costs are rising EXCEPT ________.", "opts": ["widespread drug and alcohol problems", "more mental health referrals by specialists", "mental health claims triggering health care claims", "laws requiring employers to offer mental health benefits"], "ans": 1, "exp": "Mental health costs are rising. Reasons include widespread drug and alcohol problems, an increase in states that require employers to offer minimum mental health benefits, and the fact that mental health claims tend to trigger other health care claims."}, {"ch": 13, "diff": "Easy", "q": "In which of the following can employers and employees deposit pretax wages to pay for non- catastrophic medical expenses?", "opts": ["health maintenance organizations", "health benefits funds", "health savings accounts", "deferred savings plans"], "ans": 2, "exp": "The Medicare Modernization Act of 2003 allows employers to establish tax- free health savings accounts (HSA). After the employer, employee, or both deposit pretax (and thus tax sheltered) pay in the employees' HSAs, employees or their families can use their HSA funds to pay for \"low dollar\" (not catastrophic) medical expenses."}, {"ch": 13, "diff": "Moderate", "q": "About how many million people work part-time in the United States?", "opts": ["1", "5", "11", "19"], "ans": 3, "exp": "About 19 million people work part-time in the United States."}, {"ch": 13, "diff": "Moderate", "q": "For individuals born in 1960 or later, the full retirement age for non-discounted Social Security benefits is ________.", "opts": ["62", "65", "67", "70"], "ans": 2, "exp": "\"Full retirement age\" for non-discounted Social Security benefits traditionally was 65—the usual age for retirement. It is now 67 for those born in 1960 or later."}, {"ch": 13, "diff": "Moderate", "q": "Which of the following provides a fixed sum when employees reach a predetermined retirement age or can no longer work due to disability?", "opts": ["workers' compensation", "Social Security", "pension plan", "group life insurance"], "ans": 2, "exp": "Pension plans are financial programs that provide income to individuals in their retirement. Pension plans provide a fixed sum when employees reach a predetermined retirement age or when they can no longer work due to disability."}, {"ch": 13, "diff": "Easy", "q": "When an employer makes all of the contributions to the pension plan, the pension plan is classified as ________.", "opts": ["qualified", "non-qualified", "defined contribution", "non-contributory"], "ans": 3, "exp": "Pension plans are classified in three ways: contributory versus non-contributory plans, qualified versus non-qualified plans, and defined contribution versus defined benefit plans. The employee contributes to the contributory pension plan, while the employer makes all contributions to non-contributory plans."}, {"ch": 13, "diff": "Hard", "q": "All of the following are characteristic of 401(k) plans EXCEPT ________.", "opts": ["categorized as a defined contribution plan", "deduction replaces Social Security tax", "pretax salary deductions invested", "considered a savings and thrift plan"], "ans": 1, "exp": "A 401(k) plan is a defined contribution plan and a savings and thrift plan. Employees invest by making pretax salary deductions, and the plans are usually administered by investment firms. A 401(k) contribution does not replace the Social Security tax."}, {"ch": 13, "diff": "Easy", "q": "Which of the following requires that pension rights be vested and protected by the Pension Benefits Guarantee Corporation?", "opts": ["Economic Growth and Tax Relief Conciliation Act", "Employee Retirement Income Security Act", "Job Creation and Worker Assistance Act", "Social Security Act"], "ans": 1, "exp": "Signed into law by President Ford in 1974, ERISA requires that pension rights be vested and protected by a government agency, the PBGC. It requires that employers have written pension plan documents and adhere to certain guidelines."}, {"ch": 13, "diff": "Easy", "q": "Which of the following provides guidelines regarding what rates of return employers should use in computing their pension plan values?", "opts": ["Employee Retirement Income Security Act", "Job Creation and Worker Assistance Act", "Social Security Act", "Equal Pay Act"], "ans": 1, "exp": "The Job Creation and Worker Assistance Act provides guidelines regarding what rates of return employers should use in computing their pension plan values."}, {"ch": 13, "diff": "Easy", "q": "What are vested funds? What is the difference between cliff vesting and graded vesting? Answer:  Vested funds are the money employer and employee have placed in the latter's pension fund that cannot be forfeited for any reason. The employees' contributions are always theirs, of course. Employers can choose one of two minimum vesting schedules (employers can allow funds to vest faster if they wish). With cliff vesting, the period for acquiring a nonforfeitable right to employer matching contributions (if any) is three years. So, the employee must have nonforfeitable rights to these funds by the end of three years. With the second (graded vesting) option, pension plan participants must receive nonforfeitable rights to the matching contributions as follows: 20% after 2 years, and then 20% for each succeeding year, with a 100% nonforfeitable right by the end of 6 years. Difficulty:  Hard Chapter:  13 Objective:  3 AACSB:  Analytical Thinking Learning Outcome:  13.3 Discuss the main retirement benefits. 31 ________ provide services like financial counseling, child care referrals, elder care referrals, adoption assistance, mental health counseling, and life event planning.", "opts": ["Pension plans", "Employee assistance programs", "Family-friendly benefits", "Benefit management systems"], "ans": 1, "exp": "Employee assistance programs (EAPs) provide counseling and advisory services, such as personal legal and financial services, child and elder care referrals, adoption assistance, mental health counseling, and life event planning. EAPs are increasingly popular, with more than 60% of larger firms offering such programs."}, {"ch": 13, "diff": "Easy", "q": "________ seek(s) to enable employees to balance their job and family responsibilities.", "opts": ["Sick leave", "Pension plans", "Work-life benefits", "Benefit management systems"], "ans": 2, "exp": "Family-friendly or work-life benefits such as child care and fitness facilities are attempts by firms to help employees balance work and family responsibilities."}, {"ch": 13, "diff": "Moderate", "q": "Which of the following benefits is NOT classified as a type of family-friendly benefit?", "opts": ["sick leave", "subsidized child care", "on-site fitness facilities", "elder care"], "ans": 0, "exp": "Family-friendly benefits include subsidized child care, elder care, and on-site fitness facilities. Sick leave is useful when a child is ill; however, sick leave is a standard aspect of a job and not necessarily family-friendly."}, {"ch": 13, "diff": "Hard", "q": "Which of the following is an example of a compressed workweek?", "opts": ["Maxwell works from 7 am to 3 pm Monday-Friday.", "Shannon works from 7 am to 5 pm Monday-Thursday.", "Tom works from 11 am to 7 pm five days per week.", "Bob works from 12 pm to 6 pm Monday-Sunday."], "ans": 1, "exp": "A compressed workweek involves working fewer but longer days each week, so working four 10-hour days is an example of a compressed workweek."}];
+
+
+const EXAM_WEIGHTS = {1:2,3:2,4:2,5:4,9:4,11:5,12:4,13:7};
+
+let examSet = [];
+let currentSet = [];
+let currentIdx = 0;
+let answered = {};
+let wrongList = [];
+let stats = {total:0,correct:0,wrong:0};
+
+function buildExam(){
+  let exam = [];
+  for(const [ch,count] of Object.entries(EXAM_WEIGHTS)){
+    const pool = ALL_QUESTIONS.filter(q=>q.ch===parseInt(ch));
+    const shuffled = pool.sort(()=>Math.random()-.5);
+    exam = exam.concat(shuffled.slice(0,count));
+  }
+  return exam.sort(()=>Math.random()-.5);
+}
+
+function newExam(){
+  examSet = buildExam();
+  currentSet = examSet;
+  answered={};wrongList=[];stats={total:0,correct:0,wrong:0};
+  currentIdx=0;
+  updateStats();
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  document.querySelector('.ch-pills .pill').classList.add('active');
+  renderQ();
+}
+
+function showPage(name, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.bn-item').forEach(b=>b.classList.remove('active'));
+  const map = {quiz:'bn-quiz',wrong:'bn-wrong',notes:'bn-notes'};
+  if(map[name]) document.getElementById(map[name]).classList.add('active');
+  if(name==='wrong') renderWrong();
+  document.getElementById('content-area').scrollTop = 0;
+}
+
+function showNote(noteId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+noteId).classList.add('active');
+  document.getElementById('content-area').scrollTop = 0;
+}
+
+function selectSet(mode,el){
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(mode==='exam'){ currentSet=examSet; }
+  else if(mode==='all'){ currentSet=ALL_QUESTIONS; }
+  else { currentSet=ALL_QUESTIONS.filter(q=>q.ch===mode); }
+  currentIdx=0;
+  renderQ();
+}
+
+function renderQ(){
+  const area = document.getElementById('q-area');
+  if(!currentSet.length){
+    area.innerHTML='<div class="empty"><div class="big">🔍</div>Soru bulunamadı.</div>';
+    return;
+  }
+  const q = currentSet[currentIdx];
+  const key = ALL_QUESTIONS.indexOf(q);
+  const done = answered[key];
+  document.getElementById('q-counter').textContent=(currentIdx+1)+' / '+currentSet.length;
+  document.getElementById('btn-prev').disabled = currentIdx===0;
+  document.getElementById('btn-next').disabled = currentIdx===currentSet.length-1;
+
+  const diffClass={Easy:'tag-easy',Moderate:'tag-moderate',Hard:'tag-hard'}[q.diff]||'tag-moderate';
+  const diffLabel={Easy:'Kolay',Moderate:'Orta',Hard:'Zor'}[q.diff];
+
+  const optsHTML = q.opts.map((o,i)=>{
+    let cls='opt';
+    if(done!==undefined){
+      cls+=' locked';
+      if(i===q.ans) cls+=' correct';
+      else if(i===done) cls+=' wrong';
+    }
+    const ltr=['A','B','C','D'][i];
+    return `<div class="${cls}" onclick="answer(${key},${i})"><span class="letter">${ltr}</span><span>${o}</span></div>`;
+  }).join('');
+
+  const expHTML = done!==undefined
+    ? `<div class="explanation"><strong>Açıklama:</strong> ${q.exp}</div>` : '';
+
+  area.innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <div class="q-tags">
+          <span class="tag tag-ch">Ch.${q.ch}</span>
+          <span class="tag ${diffClass}">${diffLabel}</span>
+        </div>
+        <span class="q-num">#${currentIdx+1}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${optsHTML}</div>
+      ${expHTML}
+    </div>`;
+}
+
+function answer(key,chosen){
+  if(answered[key]!==undefined) return;
+  answered[key]=chosen;
+  const q=ALL_QUESTIONS[key];
+  if(chosen===q.ans){ stats.correct++; }
+  else{ stats.wrong++; if(!wrongList.find(w=>w.key===key)) wrongList.push({key,q,chosen}); }
+  stats.total++;
+  updateStats();
+  renderQ();
+}
+
+function updateStats(){
+  document.getElementById('ss-total').textContent=stats.total;
+  document.getElementById('ss-correct').textContent=stats.correct;
+  document.getElementById('ss-wrong').textContent=stats.wrong;
+  const pct=stats.total?Math.round(stats.correct/stats.total*100):0;
+  document.getElementById('ss-pct').textContent=stats.total?pct+'%':'—';
+  document.getElementById('ss-bar').style.width=pct+'%';
+  document.getElementById('tb-correct').textContent=stats.correct;
+  document.getElementById('tb-total').textContent=stats.total;
+  document.getElementById('tb-pct').textContent=stats.total?' '+pct+'%':'';
+  const badge=document.getElementById('nb-wrong');
+  badge.textContent=wrongList.length;
+  badge.className='bn-badge'+(wrongList.length?' show':'');
+}
+
+function nextQ(){ if(currentIdx<currentSet.length-1){currentIdx++;renderQ();document.getElementById('content-area').scrollTop=0;} }
+function prevQ(){ if(currentIdx>0){currentIdx--;renderQ();document.getElementById('content-area').scrollTop=0;} }
+
+function renderWrong(){
+  const el=document.getElementById('wrong-list');
+  if(!wrongList.length){
+    el.innerHTML='<div class="empty"><div class="big">✅</div>Henüz hiç yanlışın yok!</div>';
+    return;
+  }
+  el.innerHTML=wrongList.map(({q,chosen})=>`
+    <div class="wrong-card">
+      <div class="q-tags" style="margin-bottom:.625rem"><span class="tag tag-ch">Ch.${q.ch}</span></div>
+      <div class="q-text">${q.q}</div>
+      <div class="answer-pair">
+        <span class="ans-chip yours">✗ ${['A','B','C','D'][chosen]}: ${q.opts[chosen]}</span>
+        <span class="ans-chip correct">✓ ${['A','B','C','D'][q.ans]}: ${q.opts[q.ans]}</span>
+      </div>
+      <div class="wrong-exp">${q.exp}</div>
+    </div>`).join('');
+}
+
+examSet=buildExam();
+currentSet=examSet;
+renderQ();
+updateStats();
+</script>
+</body>
+</html>
